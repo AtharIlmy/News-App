@@ -1,3 +1,5 @@
+// lib/pages/detail_page.dart
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -8,13 +10,16 @@ class DetailPage extends StatelessWidget {
   final Article article;
   final NewsController controller = Get.find<NewsController>();
 
-  DetailPage({required this.article});
+  DetailPage({super.key, required this.article});
 
   @override
   Widget build(BuildContext context) {
+    final heroTag = article.url ?? UniqueKey();
+
     return Scaffold(
       appBar: AppBar(
-        title: Text('Detail Berita'),
+        backgroundColor: Colors.black,
+        title: const Text('News Details'),
         actions: [
           Obx(
             () => IconButton(
@@ -27,22 +32,22 @@ class DetailPage extends StatelessWidget {
               onPressed: () => controller.toggleFavorite(article),
             ),
           ),
-          IconButton(icon: Icon(Icons.share), onPressed: () => _shareArticle()),
+          // Tambahkan tombol share
         ],
       ),
       body: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Image
-            if (article.urlToImage.isNotEmpty)
+            // Image section with Hero animation
+            if (article.urlToImage != null && article.urlToImage!.isNotEmpty)
               Hero(
-                tag: article.url,
+                tag: heroTag,
                 child: Container(
                   width: double.infinity,
                   height: 250,
                   child: Image.network(
-                    article.urlToImage,
+                    article.urlToImage!,
                     fit: BoxFit.cover,
                     errorBuilder: (context, error, stackTrace) {
                       return Container(
@@ -59,12 +64,14 @@ class DetailPage extends StatelessWidget {
                     loadingBuilder: (context, child, loadingProgress) {
                       if (loadingProgress == null) return child;
                       return Container(
+                        height: 250,
+                        width: double.infinity,
                         color: Colors.grey[300],
                         child: Center(
                           child: CircularProgressIndicator(
                             value: loadingProgress.expectedTotalBytes != null
                                 ? loadingProgress.cumulativeBytesLoaded /
-                                      loadingProgress.expectedTotalBytes!
+                                    loadingProgress.expectedTotalBytes!
                                 : null,
                           ),
                         ),
@@ -72,32 +79,43 @@ class DetailPage extends StatelessWidget {
                     },
                   ),
                 ),
+              )
+            else
+              Container(
+                width: double.infinity,
+                height: 250,
+                color: Colors.grey[300],
+                child: Center(
+                  child: Icon(
+                    Icons.image_not_supported,
+                    size: 64,
+                    color: Colors.grey[600],
+                  ),
+                ),
               ),
-
             Padding(
-              padding: EdgeInsets.all(16),
+              padding: const EdgeInsets.all(16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // Title
                   Text(
-                    article.title,
-                    style: TextStyle(
+                    article.title ?? 'Title Not Available',
+                    style: const TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.bold,
                       height: 1.3,
                     ),
                   ),
-                  SizedBox(height: 12),
-
+                  const SizedBox(height: 12),
                   // Meta info
                   Row(
                     children: [
                       Icon(Icons.source, size: 16, color: Colors.grey[600]),
-                      SizedBox(width: 4),
+                      const SizedBox(width: 4),
                       Expanded(
                         child: Text(
-                          article.source,
+                          article.source?.name ?? 'Unknown Source',
                           style: TextStyle(
                             fontSize: 14,
                             color: Colors.grey[600],
@@ -105,22 +123,23 @@ class DetailPage extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        _formatDate(article.publishedAt),
+                        _formatDate(article.publishedAt ?? ''),
                         style: TextStyle(fontSize: 14, color: Colors.grey[600]),
                       ),
                     ],
                   ),
-
-                  if (article.author.isNotEmpty &&
+                  // Author
+                  if (article.author != null &&
+                      article.author!.isNotEmpty &&
                       article.author != 'Unknown Author')
                     Padding(
-                      padding: EdgeInsets.only(top: 8),
+                      padding: const EdgeInsets.only(top: 8),
                       child: Row(
                         children: [
                           Icon(Icons.person, size: 16, color: Colors.grey[600]),
-                          SizedBox(width: 4),
+                          const SizedBox(width: 4),
                           Text(
-                            'Oleh: ${article.author}',
+                            'By: ${article.author}',
                             style: TextStyle(
                               fontSize: 14,
                               color: Colors.grey[600],
@@ -129,53 +148,51 @@ class DetailPage extends StatelessWidget {
                         ],
                       ),
                     ),
-
-                  SizedBox(height: 16),
-                  Divider(),
-                  SizedBox(height: 16),
-
+                  const SizedBox(height: 16),
+                  const Divider(),
+                  const SizedBox(height: 16),
                   // Description
                   Text(
-                    article.description,
-                    style: TextStyle(fontSize: 16, height: 1.6),
+                    article.description ?? 'Description not available.',
+                    style: const TextStyle(fontSize: 16, height: 1.6),
                   ),
-
-                  SizedBox(height: 16),
-
+                  const SizedBox(height: 16),
                   // Content (if available)
-                  if (article.content.isNotEmpty &&
-                      article.content != article.description)
+                  if (article.content != null &&
+                      article.content!.isNotEmpty &&
+                      article.content!.replaceAll(RegExp(r'\[\+\d+ chars\]$'), '').trim() !=
+                          (article.description ?? '').trim())
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          'Konten:',
+                        const Text(
+                          'Content:',
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
-                        SizedBox(height: 8),
+                        const SizedBox(height: 8),
                         Text(
-                          article.content,
-                          style: TextStyle(fontSize: 16, height: 1.6),
+                          article.content!.replaceAll(RegExp(r'\[\+\d+ chars\]$'), '').trim(),
+                          style: const TextStyle(fontSize: 16, height: 1.6),
                         ),
-                        SizedBox(height: 16),
+                        const SizedBox(height: 16),
                       ],
                     ),
-
                   // Read more button
-                  Container(
-                    width: double.infinity,
-                    child: ElevatedButton.icon(
-                      onPressed: () => _launchURL(article.url),
-                      icon: Icon(Icons.open_in_browser),
-                      label: Text('Baca Selengkapnya'),
-                      style: ElevatedButton.styleFrom(
-                        padding: EdgeInsets.symmetric(vertical: 16),
+                  if (article.url != null && article.url!.isNotEmpty)
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton.icon(
+                        onPressed: () => _launchURL(article.url!),
+                        icon: const Icon(Icons.open_in_browser),
+                        label: const Text('Read More'),
+                        style: ElevatedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                        ),
                       ),
                     ),
-                  ),
                 ],
               ),
             ),
@@ -186,25 +203,16 @@ class DetailPage extends StatelessWidget {
   }
 
   String _formatDate(String dateString) {
+    if (dateString.isEmpty) return 'Date not available';
     try {
       DateTime date = DateTime.parse(dateString);
-      List<String> months = [
-        'Jan',
-        'Feb',
-        'Mar',
-        'Apr',
-        'Mei',
-        'Jun',
-        'Jul',
-        'Agu',
-        'Sep',
-        'Okt',
-        'Nov',
-        'Des',
+      final months = [
+        'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
+        'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'
       ];
       return '${date.day} ${months[date.month - 1]} ${date.year}';
     } catch (e) {
-      return dateString;
+      return 'Invalid Date';
     }
   }
 
@@ -216,19 +224,10 @@ class DetailPage extends StatelessWidget {
       } else {
         Get.snackbar(
           'Error',
-          'Tidak dapat membuka link',
+          'Unable to open the link',
           snackPosition: SnackPosition.BOTTOM,
         );
       }
     }
-  }
-
-  void _shareArticle() {
-    // In a real app, you would use share_plus package
-    Get.snackbar(
-      'Berbagi',
-      'Fitur berbagi akan segera tersedia',
-      snackPosition: SnackPosition.BOTTOM,
-    );
   }
 }

@@ -1,163 +1,117 @@
+// lib/widgets/news_card.dart
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../models/article.dart';
-import '../controllers/news_controller.dart';
 import '../pages/detail_page.dart';
 
 class NewsCard extends StatelessWidget {
   final Article article;
-  final bool showFavoriteButton;
-  final NewsController controller = Get.find<NewsController>();
-
-  NewsCard({required this.article, this.showFavoriteButton = true});
+  const NewsCard({super.key, required this.article});
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      margin: EdgeInsets.symmetric(vertical: 8, horizontal: 4),
-      elevation: 2,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      child: InkWell(
-        onTap: () => Get.to(() => DetailPage(article: article)),
-        borderRadius: BorderRadius.circular(12),
-        child: Column(
+    return InkWell(
+      onTap: () {
+        Get.to(() => DetailPage(article: article));
+      },
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.grey.withOpacity(0.2),
+              spreadRadius: 2,
+              blurRadius: 5,
+              offset: const Offset(0, 3),
+            ),
+          ],
+        ),
+        child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Image with hero animation
-            if (article.urlToImage.isNotEmpty)
-              Hero(
-                tag: article.url,
-                child: ClipRRect(
-                  borderRadius: BorderRadius.only(
-                    topLeft: Radius.circular(12),
-                    topRight: Radius.circular(12),
-                  ),
-                  child: Stack(
-                    children: [
-                      Image.network(
-                        article.urlToImage,
-                        height: 200,
-                        width: double.infinity,
-                        fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) {
-                          return Container(
-                            height: 200,
-                            color: Colors.grey[300],
-                            child: Center(
-                              child: Icon(
-                                Icons.image_not_supported,
-                                size: 48,
-                                color: Colors.grey[600],
-                              ),
-                            ),
-                          );
-                        },
-                        loadingBuilder: (context, child, loadingProgress) {
-                          if (loadingProgress == null) return child;
-                          return Container(
-                            height: 200,
-                            color: Colors.grey[300],
-                            child: Center(
-                              child: CircularProgressIndicator(
-                                value:
-                                    loadingProgress.expectedTotalBytes != null
-                                    ? loadingProgress.cumulativeBytesLoaded /
-                                          loadingProgress.expectedTotalBytes!
-                                    : null,
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                      if (showFavoriteButton)
-                        Positioned(
-                          top: 8,
-                          right: 8,
-                          child: Obx(
-                            () => GestureDetector(
-                              onTap: () => controller.toggleFavorite(article),
-                              child: Container(
-                                padding: EdgeInsets.all(8),
-                                decoration: BoxDecoration(
-                                  color: Colors.black54,
-                                  borderRadius: BorderRadius.circular(20),
-                                ),
-                                child: Icon(
-                                  controller.isFavorite(article)
-                                      ? Icons.favorite
-                                      : Icons.favorite_border,
-                                  color: controller.isFavorite(article)
-                                      ? Colors.red
-                                      : Colors.white,
-                                  size: 20,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-              ),
-
-            // Content
-            Padding(
-              padding: EdgeInsets.all(16),
+            // Gambar berita
+            ClipRRect(
+              borderRadius: BorderRadius.circular(10),
+              child: article.urlToImage != null && article.urlToImage!.isNotEmpty
+                  ? Image.network(
+                      article.urlToImage!,
+                      width: 120,
+                      height: 120,
+                      fit: BoxFit.cover,
+                      errorBuilder: (context, error, stackTrace) {
+                        return Container(
+                          width: 120,
+                          height: 120,
+                          color: Colors.grey.shade300,
+                          child: const Icon(Icons.image_not_supported, size: 48, color: Colors.grey),
+                        );
+                      },
+                    )
+                  : Container(
+                      width: 120,
+                      height: 120,
+                      color: Colors.grey.shade300,
+                      child: const Icon(Icons.image_not_supported, size: 48, color: Colors.grey),
+                    ),
+            ),
+            const SizedBox(width: 16),
+            // Konten teks
+            Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Title
+                  // Kategori
                   Text(
-                    article.title,
+                    article.source?.name ?? 'All',
                     style: TextStyle(
-                      fontSize: 16,
+                      fontSize: 12,
+                      color: Colors.blue.shade700,
                       fontWeight: FontWeight.bold,
-                      height: 1.3,
                     ),
+                  ),
+                  const SizedBox(height: 4),
+                  // Judul
+                  Text(
+                    article.title ?? 'No Title',
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                  ),
-                  SizedBox(height: 8),
-
-                  // Description
-                  Text(
-                    article.description,
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: Colors.grey[600],
-                      height: 1.4,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
                     ),
-                    maxLines: 3,
-                    overflow: TextOverflow.ellipsis,
                   ),
-                  SizedBox(height: 12),
-
-                  // Meta information
+                  const SizedBox(height: 8),
+                  // Author/Sumber dan Tanggal
                   Row(
                     children: [
-                      Icon(Icons.source, size: 14, color: Colors.grey[500]),
-                      SizedBox(width: 4),
+                      CircleAvatar(
+                        radius: 12,
+                       backgroundImage: AssetImage(
+                        'assets/images/user.png'
+                       ),
+                        backgroundColor: Colors.grey.shade200,
+                      ),
+                      const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          article.source,
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: Colors.grey[500],
-                            fontWeight: FontWeight.w500,
-                          ),
+                          article.author ?? 'Anonymous',
                           overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontSize: 12, color: Colors.grey),
                         ),
                       ),
-                      SizedBox(width: 8),
-                      Icon(
-                        Icons.access_time,
-                        size: 14,
-                        color: Colors.grey[500],
-                      ),
-                      SizedBox(width: 4),
+                      const SizedBox(width: 8),
+                      const Icon(Icons.calendar_today, size: 12, color: Colors.grey),
+                      const SizedBox(width: 4),
                       Text(
-                        _formatDate(article.publishedAt),
-                        style: TextStyle(fontSize: 12, color: Colors.grey[500]),
+                          _formatDate(article.publishedAt),
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: Colors.grey,
+                        ),
                       ),
                     ],
                   ),
@@ -170,23 +124,14 @@ class NewsCard extends StatelessWidget {
     );
   }
 
-  String _formatDate(String dateString) {
+  // Ubah tipe parameter menjadi String?
+  String _formatDate(String? dateString) {
+    if (dateString == null || dateString.isEmpty) return 'Tanggal tidak tersedia';
     try {
-      DateTime date = DateTime.parse(dateString);
-      DateTime now = DateTime.now();
-      Duration difference = now.difference(date);
-
-      if (difference.inDays > 0) {
-        return '${difference.inDays} hari lalu';
-      } else if (difference.inHours > 0) {
-        return '${difference.inHours} jam lalu';
-      } else if (difference.inMinutes > 0) {
-        return '${difference.inMinutes} menit lalu';
-      } else {
-        return 'Baru saja';
-      }
+      final date = DateTime.parse(dateString);
+      return '${date.day} ${date.month} ${date.year}';
     } catch (e) {
-      return dateString;
+      return 'Tanggal tidak valid';
     }
   }
 }

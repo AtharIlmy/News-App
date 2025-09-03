@@ -1,51 +1,51 @@
 class Article {
   final String title;
-  final String description;
-  final String url;
-  final String urlToImage;
-  final String publishedAt;
-  final String source;
-  final String author;
-  final String content;
+  final String? description;
+  final String? url;
+  final String? urlToImage;
+  final String? publishedAt;
+  final String? content;
+  final String? author;
+  final Source source;
 
   Article({
     required this.title,
-    required this.description,
-    required this.url,
-    required this.urlToImage,
-    required this.publishedAt,
+    this.description,
+    this.url,
+    this.urlToImage,
+    this.publishedAt,
+    this.content,
+    this.author,
     required this.source,
-    required this.author,
-    required this.content,
   });
 
-  // Factory constructor untuk membuat Article dari JSON
   factory Article.fromJson(Map<String, dynamic> json) {
     return Article(
       title: json['title'] ?? 'No Title',
-      description: json['description'] ?? 'No Description',
-      url: json['url'] ?? '',
-      urlToImage: json['urlToImage'] ?? '',
-      publishedAt: json['publishedAt'] ?? '',
-      source: json['source'] != null
-          ? json['source']['name'] ?? 'Unknown'
-          : 'Unknown',
-      author: json['author'] ?? 'Unknown Author',
-      content: json['content'] ?? '',
+      description: json['description'],
+      url: json['url'],
+      urlToImage: json['urlToImage'],
+      publishedAt: json['publishedAt'],
+      content: json['content'],
+      author: json['author'],
+      source: Source.fromJson(json['source'] ?? {}),
     );
   }
+}
 
-  // Method untuk convert ke JSON
-  Map<String, dynamic> toJson() {
-    return {
-      'title': title,
-      'description': description,
-      'url': url,
-      'urlToImage': urlToImage,
-      'publishedAt': publishedAt,
-      'source': {'name': source},
-      'author': author,
-      'content': content,
-    };
+class Source {
+  final String? id;
+  final String name;
+
+  Source({
+    this.id,
+    required this.name,
+  });
+
+  factory Source.fromJson(Map<String, dynamic> json) {
+    return Source(
+      id: json['id'],
+      name: json['name'] ?? '',
+    );
   }
 }
